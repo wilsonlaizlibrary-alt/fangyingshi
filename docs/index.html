@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>放映室</title>
+<meta name="theme-color" content="#0b100f">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="放映室">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="stylesheet" href="./vendor/font.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header id="top">
+  <a class="brand" href="#/">放映室</a>
+  <form id="find" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" name="q" placeholder="输入片名" aria-label="输入片名" autocomplete="off" enterkeyhint="search"></form>
+  <nav>
+    <a href="#/library">我的影片</a>
+    <a href="#/settings">设置</a>
+  </nav>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="player" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

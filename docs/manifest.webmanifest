@@ -1,0 +1,1 @@
+{"name":"放映室","short_name":"放映室","start_url":"./","display":"standalone","orientation":"any","background_color":"#0b100f","theme_color":"#0b100f","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"maskable"}],"id":"./","scope":"./"}
