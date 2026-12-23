@@ -24,16 +24,16 @@ function caps() {
 }
 const CAPS = caps();
 const CLIENT = Math.random().toString(36).slice(2);
-const LANG = { 'zh-Hans': '简体中文', 'zh-Hant': '繁體中文', en: 'English', ja: '日本語', ko: '한국어' };
-const SPOKEN = [['', '自动判断'], ['en', '英语'], ['ja', '日语'], ['ko', '韩语'], ['zh', '中文'], ['yue', '粤语'], ['fr', '法语'], ['de', '德语'], ['es', '西班牙语'], ['it', '意大利语'], ['pt', '葡萄牙语'], ['ru', '俄语'], ['th', '泰语'], ['vi', '越南语'], ['hi', '印地语'], ['ar', '阿拉伯语'], ['tr', '土耳其语'], ['sv', '瑞典语'], ['pl', '波兰语']];
+const LANG = { 'zh-Hans': '簡體中文', 'zh-Hant': '繁體中文', en: 'English', ja: '日本語', ko: '한국어' };
+const SPOKEN = [['', '自動判斷'], ['en', '英語'], ['ja', '日語'], ['ko', '韓語'], ['zh', '中文'], ['yue', '粵語'], ['fr', '法語'], ['de', '德語'], ['es', '西班牙語'], ['it', '義大利語'], ['pt', '葡萄牙語'], ['ru', '俄語'], ['th', '泰語'], ['vi', '越南語'], ['hi', '印地語'], ['ar', '阿拉伯語'], ['tr', '土耳其語'], ['sv', '瑞典語'], ['pl', '波蘭語']];
 
-let P = null; // 正在播放的这一场
+let P = null; // 正在播放的這一場
 export const closePlayer = (silent) => P?.close(silent);
 
 export async function play(item) {
   P?.close(true);
   P = new Player(item);
-  P.v.load(); // iPhone 只认手指点下的那一刻；先在这里碰一下，稍后才能自动出声播放
+  P.v.load(); // iPhone 只認手指點下的那一刻；先在這裡碰一下，稍後才能自動出聲播放
   await P.load();
 }
 
@@ -48,7 +48,7 @@ class Player {
   }
   save() { store.set('sr-pref', this.pref); }
 
-  // ---------- 界面 ----------
+  // ---------- 介面 ----------
   build() {
     const v = this.v = h('video', { playsInline: true, preload: 'auto' });
     v.setAttribute('playsinline', ''); v.setAttribute('x-webkit-airplay', 'allow');
@@ -59,18 +59,18 @@ class Player {
     this.title = h('h2', {}, this.item.title || '');
     this.qual = h('div.q');
     this.fillA = h('i'); this.fillB = h('b'); this.knob = h('div.kn'); this.tip = h('div.tip');
-    this.seekbar = h('div.seek', { role: 'slider', tabIndex: 0, 'aria-label': '播放进度', 'aria-valuemin': 0 }, h('div.tr', {}, this.fillA, this.fillB), this.knob, this.tip);
+    this.seekbar = h('div.seek', { role: 'slider', tabIndex: 0, 'aria-label': '播放進度', 'aria-valuemin': 0 }, h('div.tr', {}, this.fillA, this.fillB), this.knob, this.tip);
     this.time = h('div.t');
     const toggle = () => this.toggle();
     this.pp = [btn('play', '播放', toggle), btn('play', '播放', toggle, '.pp')];
-    this.mute = btn('vol', '静音 (M)', () => { v.muted = !v.muted; }, '.desk');
+    this.mute = btn('vol', '靜音 (M)', () => { v.muted = !v.muted; }, '.desk');
     const vol = h('input.vol.desk', { type: 'range', min: 0, max: 1, step: 0.02, value: v.volume, 'aria-label': '音量', oninput: () => { v.volume = +vol.value; v.muted = false; store.set('sr-vol', v.volume); } });
-    this.bSub = btn('sub', '字幕 (C)', () => this.panel('sub')); this.bAud = btn('aud', '声音', () => this.panel('aud')); this.bSet = btn('gear', '画质与速度', () => this.panel('set'));
-    const air = v.webkitShowPlaybackTargetPicker ? btn('air', '投屏到电视', () => v.webkitShowPlaybackTargetPicker()) : null;
-    const pip = document.pictureInPictureEnabled ? btn('pip', '画中画', () => (document.pictureInPictureElement ? document.exitPictureInPicture() : v.requestPictureInPicture()).catch(() => {}), '.desk') : null;
+    this.bSub = btn('sub', '字幕 (C)', () => this.panel('sub')); this.bAud = btn('aud', '聲音', () => this.panel('aud')); this.bSet = btn('gear', '畫質與速度', () => this.panel('set'));
+    const air = v.webkitShowPlaybackTargetPicker ? btn('air', '投放到電視', () => v.webkitShowPlaybackTargetPicker()) : null;
+    const pip = document.pictureInPictureEnabled ? btn('pip', '子母畫面', () => (document.pictureInPictureElement ? document.exitPictureInPicture() : v.requestPictureInPicture()).catch(() => {}), '.desk') : null;
     this.ui = h('div.ui', {}, h('div.bar', {}, btn('back', '返回', () => history.back()), this.title, this.qual),
-      h('div.mid', {}, btn('b10', '后退 10 秒', () => this.skip(-10)), this.pp[1], btn('f10', '前进 10 秒', () => this.skip(10))),
-      h('div.low', {}, this.seekbar, h('div.ctl', {}, this.pp[0], btn('b10', '后退 10 秒 (←)', () => this.skip(-10), '.desk'), btn('f10', '前进 10 秒 (→)', () => this.skip(10), '.desk'), this.mute, vol, this.time, h('div.sp'), this.bSub, this.bAud, this.bSet, air, pip, btn('full', '全屏 (F)', () => this.full()))));
+      h('div.mid', {}, btn('b10', '後退 10 秒', () => this.skip(-10)), this.pp[1], btn('f10', '前進 10 秒', () => this.skip(10))),
+      h('div.low', {}, this.seekbar, h('div.ctl', {}, this.pp[0], btn('b10', '後退 10 秒 (←)', () => this.skip(-10), '.desk'), btn('f10', '前進 10 秒 (→)', () => this.skip(10), '.desk'), this.mute, vol, this.time, h('div.sp'), this.bSub, this.bAud, this.bSet, air, pip, btn('full', '全螢幕 (F)', () => this.full()))));
     root.replaceChildren(v, this.cap, this.ui, this.spin, this.stat);
     root.hidden = false; root.className = ''; document.body.classList.add('playing');
     this.style();
@@ -83,7 +83,7 @@ class Player {
     on(v, 'ended', () => { this.remember(); this.wake(); }); on(v, 'error', () => { if (v.src && !this.hls && !this.dead) this.mediaError(); });
     on(v, 'webkitbeginfullscreen', () => { if (this.tt) this.tt.mode = 'showing'; }); on(v, 'webkitendfullscreen', () => { if (this.tt) this.tt.mode = 'hidden'; });
     on(root, 'pointermove', (e) => { if (e.pointerType === 'mouse') this.wake(); });
-    on(root, 'click', (e) => this.tap(e)); // 挂在最外层：控制栏隐藏时它自己收不到点击
+    on(root, 'click', (e) => this.tap(e)); // 掛在最外層：控制欄隱藏時它自己收不到點選
     on(root, 'keydown', () => this.wake());
     on(document, 'keydown', (e) => this.keys(e));
     on(document, 'visibilitychange', () => { if (document.hidden) this.remember(); });
@@ -100,7 +100,7 @@ class Player {
   }
   get now() { return this.offset + (this.pendingT ?? this.v.currentTime); }
   get dur() { return this.info?.duration || (isFinite(this.v.duration) ? this.v.duration : 0); }
-  icons() { for (const b of this.pp) { b.innerHTML = icon(this.v.paused ? 'play' : 'pause'); b.setAttribute('aria-label', this.v.paused ? '播放' : '暂停'); } }
+  icons() { for (const b of this.pp) { b.innerHTML = icon(this.v.paused ? 'play' : 'pause'); b.setAttribute('aria-label', this.v.paused ? '播放' : '暫停'); } }
   style() { root.style.setProperty('--sub', this.pref.size); root.style.setProperty('--sub-y', `${this.pref.y}%`); this.cap.classList.toggle('box', this.pref.box); }
   wake() { root.classList.remove('idle'); clearTimeout(this.idle); this.idle = setTimeout(() => { if (!this.v.paused && !this.pan && this.drag === undefined) root.classList.add('idle'); }, 3000); }
   paint() {
@@ -117,7 +117,7 @@ class Player {
     if (!e.target.isConnected || e.target.closest('button,input,select,label,.seek,.pan,.msg')) return;
     if (this.pan) return this.panel(null);
     if (e.pointerType === 'mouse' || (!e.pointerType && matchMedia('(hover:hover)').matches)) { if (e.detail === 2) { this.toggle(); this.full(); } else this.toggle(); return; }
-    // 手机：点一下显示/收起，连点左右两侧快退快进
+    // 手機：點一下顯示/收起，連點左右兩側倒轉快轉
     const side = e.clientX / innerWidth, now = Date.now();
     if (now - (this.lastTap || 0) < 320 && (side < 0.36 || side > 0.64)) {
       const d = side < 0.5 ? -10 : 10; this.skip(d); clearTimeout(this.tapT);
@@ -141,7 +141,7 @@ class Player {
   }
   message(text, ...acts) { this.msg?.remove(); this.spin.hidden = true; if (text) root.append(this.msg = h('div.msg', {}, h('p', {}, text), h('div.acts', {}, acts, h('button.btn', { onclick: () => history.back() }, '返回')))); }
 
-  // ---------- 载入与跳转 ----------
+  // ---------- 載入與跳轉 ----------
   async load(at) {
     try {
       const [info, pos] = await Promise.all([api('play', { mid: this.item.mid, caps: CAPS }), at === undefined ? api('position', { mid: this.item.mid }) : { t: at }]);
@@ -149,12 +149,12 @@ class Player {
       this.info = info; this.badge();
       await this.begin(this.want ?? at ?? (pos.t > 30 && pos.t < pos.d * 0.95 ? pos.t : 0));
       if (!this.dead && this.track === undefined) this.autoSub();
-    } catch (e) { if (!this.dead) this.message(e.message, h('button.btn.main', { onclick: () => { this.message(); this.spin.hidden = false; this.load(at); } }, '再试一次')); }
+    } catch (e) { if (!this.dead) this.message(e.message, h('button.btn.main', { onclick: () => { this.message(); this.spin.hidden = false; this.load(at); } }, '再試一次')); }
   }
   badge() {
     const v = this.info.video, a = this.info.audio[this.audio];
     const res = v ? (v.w >= 3800 || v.h >= 2000 ? '4K' : v.w >= 1900 || v.h >= 1000 ? '1080p' : v.w >= 1270 || v.h >= 700 ? '720p' : `${v.h}p`) : '';
-    this.qual.textContent = [res, v?.hdr, a?.atmos ? '杜比全景声' : a?.channels >= 8 ? '7.1 声道' : a?.channels >= 6 ? '5.1 声道' : ''].filter(Boolean).join('　');
+    this.qual.textContent = [res, v?.hdr, a?.atmos ? '杜比全景聲' : a?.channels >= 8 ? '7.1 聲道' : a?.channels >= 6 ? '5.1 聲道' : ''].filter(Boolean).join('　');
   }
   async begin(t) {
     const me = this.gen = (this.gen || 0) + 1; this.stale = false;
@@ -168,7 +168,7 @@ class Player {
     this.sid = s.sid; this.offset = s.offset; this.window = { from: 0, to: 0 };
     const local = Math.max(0, t - s.offset);
     if (nativeHLS) { this.v.src = s.url; return this.starting(local); }
-    if (!Hls.isSupported()) throw new Error('这个浏览器太旧，请更新或改用 Chrome、Safari、Edge');
+    if (!Hls.isSupported()) throw new Error('這個瀏覽器太舊，請更新或改用 Chrome、Safari、Edge');
     const x = this.hls = new Hls({ startPosition: local, maxBufferLength: 40, maxMaxBufferLength: 90, backBufferLength: 60, liveDurationInfinity: false, workerPath: '/vendor/hls.worker.js' });
     let fix = 0;
     x.on(Hls.Events.ERROR, (_, d) => {
@@ -187,9 +187,9 @@ class Player {
     v.addEventListener('loadedmetadata', ready, { once: true });
   }
   async mediaError() {
-    // 浏览器说能播、实际播不了：改由电脑转码再试一次
-    if (!this.forced) { this.forced = true; for (const c of ['hevc', 'av1', 'eac3', 'ac3', 'mp4']) { const i = CAPS.indexOf(c); if (i >= 0) CAPS.splice(i, 1); } const t = this.now; toast('换一种方式播放…'); return this.load(t); }
-    this.message('这个版本播不了，可以换一个画质或片源试试。');
+    // 瀏覽器說能播、實際播不了：改由電腦轉碼再試一次
+    if (!this.forced) { this.forced = true; for (const c of ['hevc', 'av1', 'eac3', 'ac3', 'mp4']) { const i = CAPS.indexOf(c); if (i >= 0) CAPS.splice(i, 1); } const t = this.now; toast('換一種方式播放…'); return this.load(t); }
+    this.message('這個版本播不了，可以換一個畫質或片源試試。');
   }
   seek(t) {
     this.pokeSub(t);
@@ -199,7 +199,7 @@ class Player {
     const b = this.v.buffered; let inBuf = false; for (let i = 0; i < b.length; i++) if (l >= b.start(i) && l <= b.end(i)) inBuf = true;
     if (this.sid && this.pendingT === undefined && (inBuf || (l >= this.window.from && l < this.window.to - 1))) { this.v.currentTime = l; return; }
     clearTimeout(this.seekT); this.offset = t; this.pendingT = 0; this.spin.hidden = false; this.v.pause(); this.paint();
-    this.seekT = setTimeout(() => this.begin(t).catch((e) => this.message(e.message)), 180); // 连按快进只重开一次
+    this.seekT = setTimeout(() => this.begin(t).catch((e) => this.message(e.message)), 180); // 連按快轉只重開一次
   }
   async heartbeat() {
     if (this.dead || !this.info) return;
@@ -207,7 +207,7 @@ class Player {
     if (this.sid) {
       if (this.pausedAt && Date.now() - this.pausedAt > 600_000) { post('stop', { sid: this.sid }).catch(() => {}); this.stale = true; return; }
       const sid = this.sid;
-      try { const r = await post('ping', { sid, t: this.v.currentTime }); if (sid !== this.sid) return; if (r.gone) this.stale = true; else this.window = r; } catch { /* 网络抖动 */ }
+      try { const r = await post('ping', { sid, t: this.v.currentTime }); if (sid !== this.sid) return; if (r.gone) this.stale = true; else this.window = r; } catch { /* 網路抖動 */ }
     }
   }
   remember() { if (this.info && this.dur && this.now > 5 && this.pendingT === undefined) post('position', { mid: this.item.mid, t: this.now, d: this.dur, title: this.item.title, poster: this.item.poster, id: this.item.id }, { keepalive: true }).catch(() => {}); }
@@ -215,10 +215,10 @@ class Player {
   // ---------- 字幕 ----------
   async autoSub() {
     this.settings = await api('settings').catch(() => ({}));
-    this.to = store.get('sr-to', null) || this.settings.lang || 'zh-Hans';
+    this.to = store.get('sr-to', null) || this.settings.lang || 'zh-Hant';
     const base = this.to.slice(0, 2), ok = this.info.subs.filter((s) => !s.disabled);
     const pick = ok.find((s) => s.lang === base) || ok.find((s) => s.lang === 'en') || ok[0];
-    if (!pick && this.info.listen === false) this.status('这部没有现成字幕。先下载到手机，就能即时听写翻译', 7000);
+    if (!pick && this.info.listen === false) this.status('這部沒有現成字幕。先下載到手機，就能即時聽寫翻譯', 7000);
     this.useSub(pick ? pick.id : this.info.audio.length && this.info.listen !== false ? 'ai' : null);
   }
   async useSub(id) {
@@ -227,11 +227,11 @@ class Player {
     if (!id) return;
     if (id !== 'ai') {
       try {
-        this.status('正在读取字幕…');
+        this.status('正在讀取字幕…');
         const r = await api('cues', { mid: this.item.mid, track: id });
         if (me !== this.subGen) return;
         this.status('');
-        if (!r.cues.length) { if (this.info.listen === false) { toast('这条字幕是空的'); return this.useSub(null); } toast('这条字幕是空的，改用即时翻译'); return this.useSub('ai'); }
+        if (!r.cues.length) { if (this.info.listen === false) { toast('這條字幕是空的'); return this.useSub(null); } toast('這條字幕是空的，改用即時翻譯'); return this.useSub('ai'); }
         if (r.lang === this.to) { this.cues = r.cues.map((c) => ({ ...c, x: c.t })); this.sync(); return; }
       } catch (e) { if (me === this.subGen) this.status(e.message, 5000); return; }
     }
@@ -247,9 +247,9 @@ class Player {
       this.cues = r.cues; if (sig !== this.sig) { this.sig = sig; this.sync(); }
       this.heard = r.lang;
       if (r.error) this.status(r.error);
-      else if (r.progress?.cached) this.status(`正在载入${r.progress.label}…`);
-      else if (r.progress) this.status(r.progress.pct >= 100 ? `正在启动${r.progress.label}…` : `首次使用，正在下载${r.progress.label} ${r.progress.pct}%（约 ${r.progress.mb} MB）`);
-      else if (r.ahead !== null && r.ahead < 1) { this.status(this.track === 'ai' ? '正在听写并翻译…' : '正在翻译…'); wait = 700; }
+      else if (r.progress?.cached) this.status(`正在載入${r.progress.label}…`);
+      else if (r.progress) this.status(r.progress.pct >= 100 ? `正在啟動${r.progress.label}…` : `首次使用，正在下載${r.progress.label} ${r.progress.pct}%（約 ${r.progress.mb} MB）`);
+      else if (r.ahead !== null && r.ahead < 1) { this.status(this.track === 'ai' ? '正在聽寫並翻譯…' : '正在翻譯…'); wait = 700; }
       else this.status('');
     } catch (e) { if (me === this.subGen) this.status(e.message); wait = 4000; }
     if (me === this.subGen && !this.dead) { clearTimeout(this.poll); this.poll = setTimeout(() => this.pull(), this.v.paused && !this.stat.textContent ? 5000 : wait); }
@@ -263,19 +263,19 @@ class Player {
     this.cap.replaceChildren(...show.map((c) => { const m = this.pref.mode, x = c.x; if (m === 'o') return h('div', {}, h('span', {}, c.t)); if (!x) return h('div', {}, h('small', {}, h('span', {}, c.t))); return h('div', {}, h('span', {}, x), m === 'b' && x !== c.t ? h('small', {}, h('span', {}, c.t.replace(/\n/g, ' '))) : null); }));
   }
   redraw() { this.capKey = null; this.caption(); }
-  /** iPhone 的系统全屏只认内建字幕轨，所以同步一份过去 */
+  /** iPhone 的系統全螢幕只認內建字幕軌，所以同步一份過去 */
   sync() {
     if (!iPhone && !document.pictureInPictureEnabled) return;
-    if (!this.tt) { this.tt = this.v.addTextTrack('subtitles', '字幕', 'zh'); this.tt.mode = 'hidden'; }
+    if (!this.tt) { this.tt = this.v.addTextTrack('subtitles', '字幕', 'zh-Hant'); this.tt.mode = 'hidden'; }
     for (const c of [...(this.tt.cues || [])]) this.tt.removeCue(c);
     for (const c of this.cues.slice(0, 3000)) { const a = c.s - this.offset + this.delay; if (a + c.e - c.s > 0) this.tt.addCue(new VTTCue(Math.max(0, a), a + c.e - c.s, this.pref.mode === 'o' ? c.t : c.x || c.t)); }
   }
 
-  // ---------- 声音 ----------
-  /** Safari 的 HLS、以及片库不开放读取声音的片源，只能用原音（硬接会变成没声音） */
+  // ---------- 聲音 ----------
+  /** Safari 的 HLS、以及片庫不開放讀取聲音的片源，只能用原音（硬接會變成沒聲音） */
   fixedSound() { return (nativeHLS && this.sid) || this.info?.cors === false; }
   initSound() {
-    if (this.pref.sound === 'raw' && !this.ctx) return; // 原音不经过任何处理
+    if (this.pref.sound === 'raw' && !this.ctx) return; // 原音不經過任何處理
     if (this.fixedSound()) return;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -298,38 +298,38 @@ class Player {
     const re = () => { this.panName = null; const y = this.pan?.scrollTop; this.panel(name); if (this.pan) this.pan.scrollTop = y; };
     const opt = (label, on, fn, note, dis) => h(on ? 'button.o.on' : 'button.o', { onclick: () => { fn(); re(); }, disabled: dis, 'aria-pressed': String(!!on) }, h('span', {}, label), note ? h('small', {}, note) : null);
     const seg = (opts, cur, fn) => h('div.seg', {}, opts.map(([v, t]) => h(v === cur ? 'button.on' : 'button', { onclick: () => { fn(v); re(); }, 'aria-pressed': String(v === cur) }, t)));
-    const step = (label, val, fn) => h('div.ln', {}, h('span', {}, label), h('div', {}, h('button', { 'aria-label': `${label}减少`, onclick: () => { fn(-1); re(); } }, '−'), h('output', {}, val), h('button', { 'aria-label': `${label}增加`, onclick: () => { fn(1); re(); } }, '+')));
+    const step = (label, val, fn) => h('div.ln', {}, h('span', {}, label), h('div', {}, h('button', { 'aria-label': `${label}減少`, onclick: () => { fn(-1); re(); } }, '−'), h('output', {}, val), h('button', { 'aria-label': `${label}增加`, onclick: () => { fn(1); re(); } }, '+')));
     const pick = (label, opts, cur, fn) => h('div.ln', {}, h('label', {}, label), h('select', { 'aria-label': label, onchange: (e) => { fn(e.target.value); re(); } }, opts.map(([v, t]) => h('option', { value: v, selected: v === cur }, t))));
     const k = [], pref = (o) => { Object.assign(this.pref, o); this.save(); this.style(); this.redraw(); this.sync(); };
     if (name === 'sub') {
       const file = h('input', { type: 'file', accept: '.srt,.vtt,.ass,.ssa', hidden: true, onchange: () => this.upload(file.files[0]) });
-      k.push(h('h3', {}, '字幕来源'), opt('关闭', !this.track, () => this.useSub(null)), ...this.info.subs.map((s) => opt(s.label, this.track === s.id, () => this.useSub(s.id), s.note || s.from, s.disabled)),
-        opt('即时听写 + 翻译', this.track === 'ai', () => this.useSub('ai'), this.track === 'ai' && this.heard ? `听到${(SPOKEN.find((x) => x[0] === this.heard) || [0, this.heard])[1]}` : this.info.listen === false ? '下载后才能用' : '没字幕也能看', !this.info.audio.length || this.info.listen === false),
-        file, h('button.o', { onclick: () => file.click() }, h('span', {}, '添加字幕文件…')));
-      if (this.track) k.push(h('h3', {}, '显示'), seg([['x', '译文'], ['b', '双语'], ['o', '原文']], this.pref.mode, (v) => pref({ mode: v })),
-        pick('翻译成', Object.entries(LANG).filter(([k]) => !this.settings?.langs || this.settings.langs.includes(k)), this.to, (v) => { this.to = v; store.set('sr-to', v); this.useSub(this.track); }),
-        this.track === 'ai' ? pick('影片说的是', SPOKEN, this.src, (v) => { this.src = v; this.useSub('ai'); }) : null,
+      k.push(h('h3', {}, '字幕來源'), opt('關閉', !this.track, () => this.useSub(null)), ...this.info.subs.map((s) => opt(s.label, this.track === s.id, () => this.useSub(s.id), s.note || s.from, s.disabled)),
+        opt('即時聽寫 + 翻譯', this.track === 'ai', () => this.useSub('ai'), this.track === 'ai' && this.heard ? `聽到${(SPOKEN.find((x) => x[0] === this.heard) || [0, this.heard])[1]}` : this.info.listen === false ? '下載後才能用' : '沒字幕也能看', !this.info.audio.length || this.info.listen === false),
+        file, h('button.o', { onclick: () => file.click() }, h('span', {}, '新增字幕檔案…')));
+      if (this.track) k.push(h('h3', {}, '顯示'), seg([['x', '譯文'], ['b', '雙語'], ['o', '原文']], this.pref.mode, (v) => pref({ mode: v })),
+        pick('翻譯成', Object.entries(LANG).filter(([k]) => !this.settings?.langs || this.settings.langs.includes(k)), this.to, (v) => { this.to = v; store.set('sr-to', v); this.useSub(this.track); }),
+        this.track === 'ai' ? pick('影片說的是', SPOKEN, this.src, (v) => { this.src = v; this.useSub('ai'); }) : null,
         step('大小', `${Math.round(this.pref.size * 100)}%`, (d) => pref({ size: Math.min(2, Math.max(0.6, +(this.pref.size + d * 0.1).toFixed(1))) })),
         step('高度', `${this.pref.y}%`, (d) => pref({ y: Math.min(40, Math.max(1, this.pref.y + d * 3)) })),
-        step('时间', `${this.delay > 0 ? '+' : ''}${this.delay.toFixed(1)} 秒`, (d) => { this.delay = +(this.delay + d * 0.2).toFixed(1); this.redraw(); this.sync(); }),
+        step('時間', `${this.delay > 0 ? '+' : ''}${this.delay.toFixed(1)} 秒`, (d) => { this.delay = +(this.delay + d * 0.2).toFixed(1); this.redraw(); this.sync(); }),
         opt('黑色底框', this.pref.box, () => pref({ box: !this.pref.box })));
     } else if (name === 'aud') {
-      const CH = (a) => (a.atmos ? '杜比全景声' : a.channels >= 8 ? '7.1' : a.channels >= 6 ? '5.1' : a.channels === 1 ? '单声道' : '立体声');
-      if (this.info.audio.length) k.push(h('h3', {}, '音轨'), ...this.info.audio.map((a, i) => opt(a.title || (SPOKEN.find((x) => x[0] && x[0] === ({ eng: 'en', jpn: 'ja', kor: 'ko', chi: 'zh', zho: 'zh', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', spa: 'es', ita: 'it', rus: 'ru' })[a.lang]) || [0, a.lang || `音轨 ${i + 1}`])[1], this.audio === i, () => { if (this.audio === i) return; const t = this.now; this.audio = i; this.badge(); this.begin(t).catch((e) => this.message(e.message)); if (this.track === 'ai') this.useSub('ai'); }, `${CH(a)} ${a.codec.toUpperCase()}`)));
+      const CH = (a) => (a.atmos ? '杜比全景聲' : a.channels >= 8 ? '7.1' : a.channels >= 6 ? '5.1' : a.channels === 1 ? '單聲道' : '立體聲');
+      if (this.info.audio.length) k.push(h('h3', {}, '音軌'), ...this.info.audio.map((a, i) => opt(a.title || (SPOKEN.find((x) => x[0] && x[0] === ({ eng: 'en', jpn: 'ja', kor: 'ko', chi: 'zh', zho: 'zh', fre: 'fr', fra: 'fr', ger: 'de', deu: 'de', spa: 'es', ita: 'it', rus: 'ru' })[a.lang]) || [0, a.lang || `音軌 ${i + 1}`])[1], this.audio === i, () => { if (this.audio === i) return; const t = this.now; this.audio = i; this.badge(); this.begin(t).catch((e) => this.message(e.message)); if (this.track === 'ai') this.useSub('ai'); }, `${CH(a)} ${a.codec.toUpperCase()}`)));
       const no = this.fixedSound();
-      k.push(h('h3', {}, '声音效果'), ...[['raw', '原音', '不做任何处理'], ['voice', '对白清晰', '人声更突出'], ['night', '夜间', '爆炸声变小，说话变大'], ['hall', '影院感', '低音与临场感']].map(([v, t, n]) => opt(t, this.pref.sound === v, () => { this.pref.sound = v; this.save(); this.initSound(); }, n, no && v !== 'raw')));
-      if (no) k.push(h('p.m', { style: 'padding:0 12px' }, '这个片源只能用原音。'));
+      k.push(h('h3', {}, '聲音效果'), ...[['raw', '原音', '不做任何處理'], ['voice', '對白清晰', '人聲更突出'], ['night', '夜間', '爆炸聲變小，說話變大'], ['hall', '影院感', '低音與臨場感']].map(([v, t, n]) => opt(t, this.pref.sound === v, () => { this.pref.sound = v; this.save(); this.initSound(); }, n, no && v !== 'raw')));
+      if (no) k.push(h('p.m', { style: 'padding:0 12px' }, '這個片源只能用原音。'));
     } else {
-      if (this.item.versions?.length > 1) k.push(h('h3', {}, '画质'), ...this.item.versions.map((v) => opt(v.label, v.mid === this.item.mid, () => { if (v.mid === this.item.mid) return; const t = this.now; this.item.mid = v.mid; this.audio = 0; this.track = undefined; this.message(); this.load(t); }, v.note)));
-      k.push(h('h3', {}, '速度'), seg([[0.75, '0.75'], [1, '1'], [1.25, '1.25'], [1.5, '1.5'], [2, '2']], this.speed, (v) => { this.speed = v; this.v.playbackRate = v; this.v.preservesPitch = true; }), h('h3', {}, '画面'), opt('填满屏幕', root.classList.contains('fill'), () => root.classList.toggle('fill'), '裁掉黑边'));
-      const v = this.info.video, how = { direct: '原画播放', remux: '画面原样，未重新压缩', transcode: '由电脑转码' }[this.info.mode];
+      if (this.item.versions?.length > 1) k.push(h('h3', {}, '畫質'), ...this.item.versions.map((v) => opt(v.label, v.mid === this.item.mid, () => { if (v.mid === this.item.mid) return; const t = this.now; this.item.mid = v.mid; this.audio = 0; this.track = undefined; this.message(); this.load(t); }, v.note)));
+      k.push(h('h3', {}, '速度'), seg([[0.75, '0.75'], [1, '1'], [1.25, '1.25'], [1.5, '1.5'], [2, '2']], this.speed, (v) => { this.speed = v; this.v.playbackRate = v; this.v.preservesPitch = true; }), h('h3', {}, '畫面'), opt('填滿螢幕', root.classList.contains('fill'), () => root.classList.toggle('fill'), '裁掉黑邊'));
+      const v = this.info.video, how = { direct: '原畫質播放', remux: '畫面原樣，未重新壓縮', transcode: '由電腦轉碼' }[this.info.mode];
       if (v) k.push(h('p.m', { style: 'padding:4px 12px 8px;margin:0' }, `${v.w}×${v.h} ${v.codec.toUpperCase()} · ${how}`));
     }
     root.append(this.pan = h('div.pan', {}, k)); this.wake();
   }
   async upload(f) {
     if (!f) return;
-    try { const { id } = await api('upload', { mid: this.item.mid, name: f.name.replace(/\.\w+$/, '') }, f); this.info.subs.unshift({ id, label: f.name.replace(/\.\w+$/, ''), from: '你添加的' }); this.panel(null); this.useSub(id); toast('字幕已添加'); } catch (e) { toast(e.message); }
+    try { const { id } = await api('upload', { mid: this.item.mid, name: f.name.replace(/\.\w+$/, '') }, f); this.info.subs.unshift({ id, label: f.name.replace(/\.\w+$/, ''), from: '你新增的' }); this.panel(null); this.useSub(id); toast('字幕已新增'); } catch (e) { toast(e.message); }
   }
 
   close(silent, popped) {

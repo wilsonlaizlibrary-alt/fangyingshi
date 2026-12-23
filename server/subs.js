@@ -13,7 +13,7 @@ export function parseSubs(text) {
       const parts = l.slice(9).split(',');
       const get = (k) => parts[order.indexOf(k)];
       const body = parts.slice(order.indexOf('Text')).join(',');
-      if (/\\p[1-9]/.test(body)) continue; // 矢量图形不是台词
+      if (/\\p[1-9]/.test(body)) continue; // 向量圖形不是台詞
       const t = clean(body.replace(/\\N/gi, '\n').replace(/\\h/g, ' '));
       if (t) cues.push({ s: ts(get('Start')), e: ts(get('End')), t });
     }
@@ -24,11 +24,11 @@ export function parseSubs(text) {
   return cues.filter((c) => c.e > c.s).sort((a, b) => a.s - b.s);
 }
 
-/** 字幕文件常见 GBK / Big5 / UTF-16，猜错就是满屏乱码 */
+/** 字幕檔案常見 GBK / Big5 / UTF-16，猜錯就是滿屏亂碼 */
 export function decode(buf) {
   if (buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder('utf-16le').decode(buf);
   if (buf[0] === 0xfe && buf[1] === 0xff) return new TextDecoder('utf-16be').decode(buf);
-  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { /* 继续猜 */ }
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { /* 繼續猜 */ }
   const score = (enc) => { const s = new TextDecoder(enc).decode(buf); const common = (s.match(/[的是我你不了在有人这這個个們们就说說会會]/g) || []).length; return [common - 5 * (s.match(/\uFFFD/g) || []).length, s]; };
   const best = ['gb18030', 'big5', 'shift_jis', 'euc-kr'].map(score).sort((a, b) => b[0] - a[0])[0];
   return best[0] > 0 ? best[1] : new TextDecoder('windows-1252').decode(buf);
@@ -53,10 +53,10 @@ export function guessLang(cues, tag = '') {
   return Object.entries(w).map(([k, r]) => [k, n(r)]).sort((a, b) => b[1] - a[1])[0][0];
 }
 
-/** 简体还是繁体：看只在其中一种出现的常用字 */
+/** 簡體還是繁體：看只在其中一種出現的常用字 */
 export const isTraditional = (s) => (s.match(/[這個們說會來時為對學過還沒麼嗎]/g) || []).length > (s.match(/[这个们说会来时为对学过还没么吗]/g) || []).length;
 
-/** 语音识别的长句拆成一屏放得下的字幕 */
+/** 語音辨識的長句拆成一屏放得下的字幕 */
 export function splitCue(c) {
   const cjk = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(c.t);
   const max = cjk ? 30 : 84;

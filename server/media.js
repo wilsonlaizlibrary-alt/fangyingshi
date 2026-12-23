@@ -9,7 +9,7 @@ import { UA } from './net.js';
 export const FFMPEG = process.env.FFMPEG_PATH || ffmpegStatic || 'ffmpeg';
 const isURL = (s) => /^https?:\/\//i.test(s);
 
-/** 输入参数：网络片源不准再去读本机文件 */
+/** 輸入參數：網路片源不準再去讀本機檔案 */
 export function inputArgs(input) {
   return isURL(input)
     ? ['-protocol_whitelist', 'http,https,tcp,tls,crypto,httpproxy', '-user_agent', UA, '-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5', '-i', input]
@@ -83,15 +83,15 @@ export async function probe(input) {
   const { err } = await run(['-probesize', '20M', '-analyzeduration', '20M', ...inputArgs(input)], { timeout: 45000 });
   const info = parseProbe(err);
   if (!info.video && !info.audio.length) {
-    throw Object.assign(new Error(isURL(input) ? '打不开这个片源（链接失效、需要登录，或网络不通）' : '这个文件打不开，可能已损坏'), { status: 502 });
+    throw Object.assign(new Error(isURL(input) ? '打不開這個片源（連結失效、需要登入，或網路不通）' : '這個檔案打不開，可能已損壞'), { status: 502 });
   }
   if (probes.size > 300) probes.clear();
   probes.set(key, info);
   return info;
 }
 
-// ---------- 决定怎么播 ----------
-/** direct = 原档直送；remux = 画面原样、只换包装/声音；transcode = 浏览器不支持的画面才重新编码 */
+// ---------- 決定怎麼播 ----------
+/** direct = 原檔直送；remux = 畫面原樣、只換包裝/聲音；transcode = 瀏覽器不支援的畫面才重新編碼 */
 export function plan(info, caps, audioIdx = 0) {
   const v = info.video, a = info.audio[audioIdx];
   const has = (c) => caps.includes(c);
@@ -100,7 +100,7 @@ export function plan(info, caps, audioIdx = 0) {
   const audioCopy = !a || ['aac', 'mp3'].includes(a.codec) || (a.codec === 'ac3' && has('ac3')) || (a.codec === 'eac3' && has('eac3')) || (a.codec === 'flac' && has('flac')) || (a.codec === 'opus' && has('opus'));
   const mp4 = /mp4|mov/.test(info.format), webm = /webm/.test(info.format) && v && /^(vp8|vp9|av1)$/.test(v.codec) && (!a || /^(opus|vorbis)$/.test(a.codec));
   const direct = videoOK && audioIdx === 0 && has(webm ? 'webm' : 'mp4') && ((mp4 && audioCopy && v?.codec !== 'vp8') || webm);
-  // VP8 不能装进 fMP4；原片源不是 direct 时必须重编码
+  // VP8 不能裝進 fMP4；原片源不是 direct 時必須重編碼
   const mode = direct ? 'direct' : videoOK && v?.codec !== 'vp8' ? 'remux' : 'transcode';
   return { mode, audioCopy };
 }
@@ -129,7 +129,7 @@ function encodeArgs(v, enc) {
     '-profile:v', 'high', '-force_key_frames', 'expr:gte(t,n_forced*4)'];
 }
 
-/** 不重新编码时只能从关键帧开始，先问出真正的起点，字幕和进度才对得准 */
+/** 不重新編碼時只能從關鍵幀開始，先問出真正的起點，字幕和進度才對得準 */
 export async function keyframeBefore(input, t) {
   if (t < 0.5) return 0;
   const { out } = await run(['-v', 'error', '-ss', t.toFixed(3), '-noaccurate_seek', '-copyts', ...inputArgs(input), '-map', '0:v:0', '-c', 'copy', '-frames:v', '1', '-f', 'framecrc', '-'], { timeout: 30000 });
@@ -140,9 +140,9 @@ export async function keyframeBefore(input, t) {
   return at >= 0 && at <= t + 1 ? at : t;
 }
 
-// ---------- HLS 会话 ----------
-// 不能一口气把整部 4K 片转完，会塞满硬盘。Mac / Linux：领先太多就暂停 ffmpeg，看近了再继续。
-// Windows 不能暂停进程，改用 ffmpeg 自己的限速（Mac 版 ffmpeg 6.0 没有起步加速，所以不能全用这招）
+// ---------- HLS 會話 ----------
+// 不能一口氣把整部 4K 片轉完，會塞滿硬碟。Mac / Linux：領先太多就暫停 ffmpeg，看近了再繼續。
+// Windows 不能暫停程序，改用 ffmpeg 自己的限速（Mac 版 ffmpeg 6.0 沒有起步加速，所以不能全用這招）
 const PAUSABLE = process.platform !== 'win32';
 const LEAD = 150;
 let burst;
@@ -165,7 +165,7 @@ fs.rmSync(path.join(DATA, 'hls'), { recursive: true, force: true });
 fs.mkdirSync(path.join(DATA, 'hls'), { recursive: true });
 
 export async function startHLS(input, info, { audio = 0, start = 0, caps = [], speed = 1, client = '' }) {
-  for (const s of sessions.values()) if (client && s.client === client) stopHLS(s.id); // 一台设备只留一条
+  for (const s of sessions.values()) if (client && s.client === client) stopHLS(s.id); // 一台裝置只留一條
   const { mode, audioCopy } = plan(info, caps, audio);
   const transcode = mode === 'transcode';
   start = Math.max(0, start);
@@ -175,7 +175,7 @@ export async function startHLS(input, info, { audio = 0, start = 0, caps = [], s
   fs.mkdirSync(dir, { recursive: true });
   const a = info.audio[audio];
   const args = ['-v', 'error', ...(await pace(speed))];
-  // 必须和 keyframeBefore 用同一个 -ss：若改传关键帧时间，舍入误差会再往前退一格
+  // 必須和 keyframeBefore 用同一個 -ss：若改傳關鍵幀時間，舍入誤差會再往前退一格
   if (offset > 0) args.push('-ss', start.toFixed(3));
   if (!transcode) args.push('-noaccurate_seek');
   args.push(...inputArgs(input));
@@ -197,14 +197,14 @@ export async function startHLS(input, info, { audio = 0, start = 0, caps = [], s
   sessions.set(id, s);
   const t0 = Date.now();
   const list = path.join(dir, 'index.m3u8');
-  // 先备好几段再交给播放器：只有一段时，浏览器会等好几秒才回来看有没有新的
+  // 先備好幾段再交給播放器：只有一段時，瀏覽器會等好幾秒才回來看有沒有新的
   const segments = () => { try { const x = fs.readFileSync(list, 'utf8'); return x.includes('#EXT-X-ENDLIST') ? 99 : (x.match(/#EXTINF/g) || []).length; } catch { return 0; } };
   let first = 0;
   for (let n = 0; n < 3; n = segments()) {
     if (n && !first) first = Date.now();
     if (first && Date.now() - first > 6000) break;
-    if (s.done && !fs.existsSync(list)) { stopHLS(id); console.error('[hls]', s.err); throw Object.assign(new Error('这个片源无法转换播放'), { status: 502 }); }
-    if (Date.now() - t0 > 45000) { stopHLS(id); throw Object.assign(new Error('片源响应太慢，请换一个版本试试'), { status: 504 }); }
+    if (s.done && !fs.existsSync(list)) { stopHLS(id); console.error('[hls]', s.err); throw Object.assign(new Error('這個片源無法轉換播放'), { status: 502 }); }
+    if (Date.now() - t0 > 45000) { stopHLS(id); throw Object.assign(new Error('片源響應太慢，請換一個版本試試'), { status: 504 }); }
     await new Promise((r) => setTimeout(r, 80));
   }
   return { sid: id, offset, mode };
@@ -217,7 +217,7 @@ export function hlsFile(id, name) {
   return path.join(s.dir, name);
 }
 
-/** 客户端定期报告位置：顺手删掉早就看过的片段，避免 4K 片塞满硬盘 */
+/** 客戶端定期報告位置：順手刪掉早就看過的片段，避免 4K 片塞滿硬碟 */
 export function pingHLS(id, t) {
   const s = sessions.get(id);
   if (!s) return { gone: true };
@@ -231,7 +231,7 @@ export function pingHLS(id, t) {
       if (next < t - 120) { fs.rmSync(path.join(s.dir, m[2]), { force: true }); at = next; }
       end = next;
     }
-  } catch { /* 播放列表正在写入，下次再看 */ }
+  } catch { /* 播放列表正在寫入，下次再看 */ }
   s.from = Math.max(s.from, at);
   return { from: s.from, to: end, done: s.done };
 }
@@ -245,14 +245,14 @@ export function stopHLS(id) {
 setInterval(() => { for (const s of sessions.values()) if (Date.now() - s.seen > 180_000) stopHLS(s.id); }, 30_000).unref();
 export function stopAll() { for (const id of [...sessions.keys()]) stopHLS(id); }
 
-// ---------- 取声音给语音识别 ----------
+// ---------- 取聲音給語音辨識 ----------
 export async function pcm(input, info, audioIdx, start, dur) {
   const a = info.audio[audioIdx];
-  if (!a) throw Object.assign(new Error('这部影片没有声音，无法识别字幕'), { status: 400 });
-  // 环绕声的对白集中在中置声道，加重它能明显提高识别率
+  if (!a) throw Object.assign(new Error('這部影片沒有聲音，無法辨識字幕'), { status: 400 });
+  // 環繞聲的對白集中在中置聲道，加重它能明顯提高辨識率
   const pan = a.channels >= 6 ? ['-af', 'pan=mono|c0=0.8*FC+0.2*FL+0.2*FR'] : ['-ac', '1'];
   const { out, code, err } = await run(['-v', 'error', '-ss', start.toFixed(3), '-t', dur.toFixed(3), ...inputArgs(input), '-map', `0:${a.index}`, ...pan, '-ar', '16000', '-f', 'f32le', '-'], { timeout: 60000 });
-  if (code !== 0 && !out.length) throw new Error(`读取声音失败：${err.slice(-200)}`);
+  if (code !== 0 && !out.length) throw new Error(`讀取聲音失敗：${err.slice(-200)}`);
   const n = out.length >> 2;
   return new Float32Array(out.buffer.slice(out.byteOffset, out.byteOffset + n * 4));
 }

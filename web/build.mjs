@@ -1,4 +1,4 @@
-// 产生手机独立版：纯静态档案，放到任何 https 网站就能用
+// 產生手機獨立版：純靜態檔案，放到任何 https 網站就能用
 import { build } from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ await build({ ...opt, entryPoints: [path.join(R, 'public/app.js')], outfile: pat
 await build({ ...opt, entryPoints: [path.join(W, 'ai-worker.js')], outfile: path.join(O, 'ai-worker.js') });
 const cp = (a, b) => fs.copyFileSync(path.join(R, a), path.join(O, b));
 for (const f of fs.readdirSync(path.join(R, 'node_modules/onnxruntime-web/dist'))) if (/^ort-wasm-simd-threaded(\.asyncify)?\.(mjs|wasm)$/.test(f)) cp(`node_modules/onnxruntime-web/dist/${f}`, `ort/${f}`);
-const F = 'node_modules/@fontsource/noto-serif-sc';
+const F = 'node_modules/@fontsource/noto-serif-tc';
 fs.writeFileSync(path.join(O, 'vendor/font.css'), fs.readFileSync(path.join(R, F, '700.css'), 'utf8').replace(/, url\([^)]*\.woff\) format\('woff'\)/g, ''));
 for (const f of fs.readdirSync(path.join(R, F, 'files'))) if (/-700-normal\.woff2$/.test(f)) cp(`${F}/files/${f}`, `vendor/files/${f}`);
 cp('public/icon.png', 'icon.png'); cp('public/icon.svg', 'icon.svg');

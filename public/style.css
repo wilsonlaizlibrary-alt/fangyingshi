@@ -2,8 +2,8 @@
   --bg:#0b100f; --felt:#12201c; --lift:#1a2925; --line:#ffffff17;
   --ink:#f3eddf; --dim:#a5aea6; --lamp:#ff7452; --lamp-ink:#1d0a04;
   --pad:clamp(16px,4.2vw,56px); --r:7px;
-  --serif:'Noto Serif SC','Songti SC','Source Han Serif SC',serif;
-  --sans:system-ui,-apple-system,'PingFang SC','PingFang TC','Microsoft YaHei UI','Noto Sans CJK SC',sans-serif;
+  --serif:'Noto Serif TC','Songti TC','Source Han Serif TC',serif;
+  --sans:system-ui,-apple-system,'PingFang TC','Microsoft JhengHei UI','Noto Sans CJK TC',sans-serif;
 }
 *{box-sizing:border-box}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
@@ -26,7 +26,7 @@ main{outline:0;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 input::placeholder{color:var(--dim);opacity:1} input[type=search]::-webkit-search-cancel-button{display:none}
 body.home #find{visibility:hidden}
 
-/* 首页：搜索框就是银幕，放映机的光打在上面 */
+/* 首頁：搜尋框就是銀幕，放映機的光打在上面 */
 .stage{position:relative;padding:clamp(34px,8vh,96px) var(--pad) clamp(36px,7vh,76px);overflow:hidden}
 .stage::before{content:'';position:absolute;inset:0;-webkit-mask:linear-gradient(#0000,#000 34%,#000 45%,#0000);mask:linear-gradient(#0000,#000 34%,#000 45%,#0000);pointer-events:none;background:conic-gradient(from 108deg at -4% -10%,#0000 0deg,#f3eddf17 7deg,#f3eddf26 14deg,#f3eddf12 22deg,#0000 30deg)}
 .stage h1{position:relative;font-size:clamp(34px,6vw,68px);margin-bottom:clamp(20px,3.4vw,34px)}
@@ -57,7 +57,7 @@ body.home #find{visibility:hidden}
 .empty{padding:9vh var(--pad);max-width:640px} .empty h2{font-size:28px;margin-bottom:10px} .empty p{color:var(--dim);margin:0 0 20px}
 .sk .art{animation:sk 1.3s infinite alternate} @keyframes sk{to{background:var(--lift)}}
 
-/* 影片页 */
+/* 影片頁 */
 .film{position:relative} .film .bd{position:absolute;inset:-70px 0 auto;height:min(78vh,680px);overflow:hidden;pointer-events:none}
 .film .bd img{width:100%;height:100%;object-fit:cover;filter:blur(38px) saturate(1.25);transform:scale(1.15);opacity:.42} .film .bd.sharp img{filter:none;transform:none;opacity:.5}
 .film .bd::after{content:'';position:absolute;inset:0;background:linear-gradient(#0b100f33,var(--bg))}
@@ -71,7 +71,7 @@ body.home #find{visibility:hidden}
 .src strong{font-weight:600;overflow-wrap:anywhere} .vers{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end} .vers button{min-height:40px;padding:0 15px;background:var(--lift);border-radius:5px;font-size:14.5px} .vers button:hover,.link:hover{background:#263a34}
 .links{display:flex;flex-wrap:wrap;gap:10px;padding:0 var(--pad)} .link{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;background:var(--felt);border-radius:var(--r)} .link img{width:26px;height:26px;border-radius:5px} .link small{color:var(--dim)} .link.x{background:var(--ink);color:#14201c;font-weight:600}
 
-/* 设置 */
+/* 設定 */
 .form{max-width:760px;padding:22px var(--pad)} .form h1{font-size:34px;margin-bottom:26px} .form h2{font-size:21px;margin:38px 0 6px} .form p{color:var(--dim);margin:0 0 14px;font-size:15px}
 .f{display:grid;gap:7px;margin-bottom:18px} .f label{font-weight:600;font-size:15px} .f input,.f select,.f textarea{width:100%;min-height:46px;padding:10px 14px;background:var(--felt);border:1px solid var(--line);border-radius:5px;color:inherit;font:inherit} .f select{appearance:auto} .f small{color:var(--dim);font-size:14px} .f small a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .qr{width:min(260px,70vw);padding:18px;background:#fff;border-radius:var(--r);margin:22px 0} .qr svg{display:block;width:100%} ol{padding-left:1.3em;color:var(--dim)} ol li{margin:6px 0} code{overflow-wrap:anywhere;font-size:14px}

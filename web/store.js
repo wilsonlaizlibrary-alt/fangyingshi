@@ -1,4 +1,4 @@
-// 手机上的储存：小资料放 IndexedDB，影片放浏览器私有空间（OPFS）
+// 手機上的儲存：小資料放 IndexedDB，影片放瀏覽器私有空間（OPFS）
 const db = await new Promise((ok) => { let r; try { r = indexedDB.open('fangyingshi', 1); } catch { return ok(null); } r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
 const mem = new Map();
 const tx = (mode, f) => new Promise((ok) => { if (!db) return ok(); const t = db.transaction('kv', mode); f(t.objectStore('kv')); t.oncomplete = () => ok(true); t.onerror = t.onabort = () => ok(false); });
@@ -10,7 +10,7 @@ export const kv = {
   del: (k) => { mem.delete(k); return tx('readwrite', (s) => s.delete(k)); },
 };
 
-const dir = async () => { if (!navigator.storage?.getDirectory || !globalThis.FileSystemFileHandle?.prototype.createWritable) throw new Error('这个系统版本太旧，不能存影片。iPhone 请更新到 iOS 26 以上，安卓请更新 Chrome'); return (await navigator.storage.getDirectory()).getDirectoryHandle('films', { create: true }); };
+const dir = async () => { if (!navigator.storage?.getDirectory || !globalThis.FileSystemFileHandle?.prototype.createWritable) throw new Error('這個系統版本太舊，不能存影片。iPhone 請更新到 iOS 26 以上，Android請更新 Chrome'); return (await navigator.storage.getDirectory()).getDirectoryHandle('films', { create: true }); };
 const list = () => mem.get('films') || [];
 export const poster = (id) => list().find((f) => f.id === id)?.poster || '';
 export const films = {
@@ -18,19 +18,19 @@ export const films = {
   get: (id) => list().find((f) => f.id === id),
   save: (f) => kv.set('films', [f, ...list().filter((x) => x.id !== f.id)]),
   handle: async (id, create) => (await dir()).getFileHandle(id, { create }),
-  file: async (id) => { try { return await (await (await dir()).getFileHandle(id)).getFile(); } catch { throw new Error('影片档案不见了，可能是系统空间不足时被清掉了，请重新下载'); } },
-  remove: async (id) => { await kv.set('films', list().filter((f) => f.id !== id)); try { await (await dir()).removeEntry(id); } catch { /* 本来就没有 */ } },
+  file: async (id) => { try { return await (await (await dir()).getFileHandle(id)).getFile(); } catch { throw new Error('影片檔案不見了，可能是系統空間不足時被清掉了，請重新下載'); } },
+  remove: async (id) => { await kv.set('films', list().filter((f) => f.id !== id)); try { await (await dir()).removeEntry(id); } catch { /* 本來就沒有 */ } },
 };
-// 上次没下载完的半成品直接清掉，免得占空间
+// 上次沒下載完的半成品直接清掉，免得佔空間
 for (const f of list().filter((x) => !x.done)) films.remove(f.id);
 
-// ---------- 进行中的工作（下载、转换），画面随时可以问进度 ----------
+// ---------- 進行中的工作（下載、轉換），畫面隨時可以問進度 ----------
 export const jobs = new Map();
 const bell = new EventTarget();
 export const onJobs = (f) => { bell.addEventListener('x', f); return () => bell.removeEventListener('x', f); };
 const ring = () => bell.dispatchEvent(new Event('x'));
 let lock;
-async function awake() { try { if (jobs.size && (!lock || lock.released)) lock = await navigator.wakeLock?.request('screen'); else if (!jobs.size) { await lock?.release(); lock = null; } } catch { /* 省电模式不给 */ } }
+async function awake() { try { if (jobs.size && (!lock || lock.released)) lock = await navigator.wakeLock?.request('screen'); else if (!jobs.size) { await lock?.release(); lock = null; } } catch { /* 省電模式不給 */ } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) awake(); });
 
 export async function runJob(film, verb, work) {
@@ -47,10 +47,10 @@ export async function runJob(film, verb, work) {
   } catch (e) {
     await films.remove(film.id);
     if (job.stopped) return false;
-    throw e.name === 'QuotaExceededError' ? new Error('手机空间不够，请先清出一些空间') : /fetch|network|load failed/i.test(e.message) ? new Error('下载中断了。下载时请让画面亮着、别切走') : e;
+    throw e.name === 'QuotaExceededError' ? new Error('手機空間不夠，請先清出一些空間') : /fetch|network|load failed/i.test(e.message) ? new Error('下載中斷了。下載時請讓畫面亮著、別切走') : e;
   } finally { jobs.delete(film.id); ring(); awake(); }
 }
-/** 边下边写进储存，不占内存。断线会自己重连：片源支持就从断点续，不支持就跳过已存的部分 */
+/** 邊下邊寫進儲存，不佔記憶體。斷線會自己重連：片源支援就從斷點續，不支援就跳過已存的部分 */
 export async function saveStream(id, open, total, step, job) {
   const w = await (await films.handle(id, true)).createWritable(), ac = new AbortController(); let n = 0, stuck = 0;
   job.cancel = () => { job.stopped = true; ac.abort(); };
@@ -74,7 +74,7 @@ export async function saveStream(id, open, total, step, job) {
         if (job.stopped || e.fatal || e.name === 'QuotaExceededError' || !/fetch|network|load failed|abort|terminated|connection/i.test(`${e.name} ${e.message}`)) throw e;
         stuck = n > from ? 0 : stuck + 1;
         if (stuck > 5) throw new Error('network');
-        job.note = '网络断了，正在重连'; ring();
+        job.note = '網路斷了，正在重連'; ring();
         await rest(Math.min(8000, 800 * 2 ** stuck)); if (job.stopped) throw e;
         while (!navigator.onLine && !job.stopped) await rest(1500);
         if (job.stopped) throw e; job.note = '';

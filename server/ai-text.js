@@ -1,5 +1,5 @@
-// 语音与翻译的小工具：电脑版与手机独立版共用
-/** 库里没有语言检测（不指定就一律当英语），所以自己看第一个 token 的概率 */
+// 語音與翻譯的小工具：電腦版與手機獨立版共用
+/** 庫裡沒有語言檢測（不指定就一律當英語），所以自己看第一個 token 的機率 */
 export async function detect(asr, audio, Tensor) {
   const { input_features } = await asr.processor(audio);
   const g = asr.model.generation_config;
@@ -11,7 +11,7 @@ export async function detect(asr, audio, Tensor) {
   return { lang: best[0], p: 1 / sum };
 }
 
-/** 小模型偶尔会在句尾打转；半角标点也换成中文的 */
+/** 小模型偶爾會在句尾打轉；半形標點也換成中文的 */
 export function tidy(t, zh) {
   t = t.replace(/(.{1,12}?)\1{3,}/gu, '$1').trim();
   if (!zh) return t;

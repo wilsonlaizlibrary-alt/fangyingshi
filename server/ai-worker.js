@@ -1,4 +1,4 @@
-// 独立进程：语音识别 + 本地翻译。单独跑，识别再忙也不会让播放卡住。
+// 獨立程序：語音辨識 + 本地翻譯。單獨跑，辨識再忙也不會讓播放卡住。
 import { pipeline, env, Tensor } from '@huggingface/transformers';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ const loaded = new Map();
 async function load(task, model, opts, label) {
   const key = `${task}:${model}`;
   if (!loaded.has(key)) {
-    // 同类模型只留一个，省内存
+    // 同類模型只留一個，省記憶體
     for (const [k, p] of loaded) if (k.startsWith(`${task}:`) && task === 'automatic-speech-recognition') { loaded.delete(k); p.then((x) => x.dispose()).catch(() => {}); }
     const files = {}, cached = fs.existsSync(path.join(env.cacheDir, model, 'onnx'));
     process.send({ progress: { label, cached: true } });
@@ -37,7 +37,7 @@ async function load(task, model, opts, label) {
   return loaded.get(key);
 }
 
-const loadASR = (m) => load('automatic-speech-recognition', ASR[m] || ASR.small, { dtype: { encoder_model: m === 'turbo' ? 'q8' : 'fp32', decoder_model_merged: 'q8' } }, '语音识别模型');
+const loadASR = (m) => load('automatic-speech-recognition', ASR[m] || ASR.small, { dtype: { encoder_model: m === 'turbo' ? 'q8' : 'fp32', decoder_model_merged: 'q8' } }, '語音辨識模型');
 
 const HY = 'onnx-community/HY-MT1.5-1.8B-ONNX';
 const TO = { zh: '简体中文', en: 'English', ja: 'Japanese', ko: 'Korean' };
@@ -49,14 +49,14 @@ const ops = {
     const r = await asr(audio, { return_timestamps: true, language: lang, task: 'transcribe' });
     return { lang, conf, chunks: r.chunks || [] };
   },
-  // 一定要逐句翻：这个库一次塞多句时，短句会被补白干扰，译文疯狂重复
+  // 一定要逐句翻：這個庫一次塞多句時，短句會被補白乾擾，譯文瘋狂重複
   async mt({ text, from, to, fast }) {
     if (from === 'en' && to === 'zh' && fast) {
-      const mt = await load('translation', 'Xenova/opus-mt-en-zh', { dtype: 'q8' }, '翻译模型');
+      const mt = await load('translation', 'Xenova/opus-mt-en-zh', { dtype: 'q8' }, '翻譯模型');
       const r = await mt(text, { max_new_tokens: 120 });
       return tidy(r[0].translation_text, true);
     }
-    const mt = await load('text-generation', HY, { dtype: 'q4' }, '多语言翻译模型');
+    const mt = await load('text-generation', HY, { dtype: 'q4' }, '多語言翻譯模型');
     const ask = to === 'zh' ? `将以下文本翻译为简体中文，注意只需要输出翻译后的结果，不要额外解释：\n\n${text}` : `Translate the following segment into ${TO[to]}, without additional explanation.\n\n${text}`;
     const r = await mt([{ role: 'user', content: ask }], { max_new_tokens: 120, do_sample: false });
     return tidy(r[0].generated_text.at(-1).content, to === 'zh');

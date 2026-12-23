@@ -38,7 +38,7 @@ export function scan(force = false) {
 }
 export function getItem(id) { if (!index.has(id)) scan(true); return index.get(id); }
 
-/** 同文件夹、同名开头的外挂字幕 */
+/** 同文件夾、同名開頭的外掛字幕 */
 export function sidecars(file) {
   const dir = path.dirname(file);
   const base = path.basename(file, path.extname(file)).toLowerCase();

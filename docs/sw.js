@@ -1,5 +1,5 @@
-// 让 App 没有网络也能打开；影片和模型另外存，不归这里管
-const V = 'sr-96525bb288', SHELL = ["./","./index.html","./app.js","./ai-worker.js","./style.css","./vendor/font.css","./manifest.webmanifest","./icon.png","./icon.svg"];
+// 讓 App 沒有網路也能開啟；影片和模型另外存，不歸這裡管
+const V = 'sr-a5295ee8d8', SHELL = ["./","./index.html","./app.js","./ai-worker.js","./style.css","./vendor/font.css","./manifest.webmanifest","./icon.png","./icon.svg"];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('sr-') && k !== V && k !== 'sr-big').map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

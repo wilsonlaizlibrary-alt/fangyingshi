@@ -21,9 +21,9 @@ const PORT = +process.env.PORT || 8686;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp4': 'video/mp4', '.m4v': 'video/mp4', '.mov': 'video/mp4', '.webm': 'video/webm', '.m3u8': 'application/vnd.apple.mpegurl', '.m4s': 'video/iso.segment' };
 const err = (status, m) => Object.assign(new Error(m), { status });
 const send = (res, status, body, type = 'application/json; charset=utf-8', extra = {}) => { res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store', ...extra }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
-async function body(req, max = 5 << 20) { const b = []; let n = 0; for await (const c of req) { n += c.length; if (n > max) throw err(413, '文件太大'); b.push(c); } return Buffer.concat(b); }
+async function body(req, max = 5 << 20) { const b = []; let n = 0; for await (const c of req) { n += c.length; if (n > max) throw err(413, '檔案太大'); b.push(c); } return Buffer.concat(b); }
 
-// ---------- 谁可以用：电脑本机直接用；其他设备要扫过二维码 ----------
+// ---------- 誰可以用：電腦本機直接用；其他裝置要掃過 QR 碼 ----------
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const cookie = (req) => (req.headers.cookie || '').match(/(?:^|;\s*)sr=([\w-]+)/)?.[1] || '';
 const isLocal = (req) => /^(::1|127\.|::ffff:127\.)/.test(req.socket.remoteAddress || '') && /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '') && !req.headers['x-forwarded-for'];
@@ -53,7 +53,7 @@ function sendFile(req, res, file, { cache = 'no-cache', type } = {}) {
   pipeline(fs.createReadStream(file, { start: a, end: b }), res).catch(() => {});
 }
 
-/** 网络片源经电脑转送：手机不必直连，也不受跨网域限制 */
+/** 網路片源經電腦轉送：手機不必直連，也不受跨網域限制 */
 async function proxy(req, res, url, type) {
   const f = await remote(url);
   if (f) {
@@ -78,12 +78,12 @@ async function proxy(req, res, url, type) {
 const IMG_HOSTS = /^([\w-]+\.wikimedia\.org|image\.tmdb\.org|archive\.org|[\w-]+\.us\.archive\.org)$/;
 async function image(res, url) {
   const u = new URL(url);
-  if (u.protocol !== 'https:' || !IMG_HOSTS.test(u.hostname)) throw err(400, '不允许的图片来源');
+  if (u.protocol !== 'https:' || !IMG_HOSTS.test(u.hostname)) throw err(400, '不允許的圖片來源');
   const file = path.join(DATA, 'thumbs', crypto.createHash('sha1').update(url).digest('hex'));
   if (!fs.existsSync(file)) {
     const r = await fetch(u, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(15000) });
     const type = r.headers.get('content-type') || '';
-    if (!r.ok || !/^image\/(jpeg|png|webp|gif|avif)/.test(type)) throw err(404, '没有图片');
+    if (!r.ok || !/^image\/(jpeg|png|webp|gif|avif)/.test(type)) throw err(404, '沒有圖片');
     const b = Buffer.from(await r.arrayBuffer());
     fs.writeFileSync(`${file}.t`, type); fs.writeFileSync(file, b);
   }
@@ -92,18 +92,18 @@ async function image(res, url) {
 
 // ---------- 字幕 ----------
 const uploads = (key) => path.join(DATA, 'subs', `up-${crypto.createHash('sha1').update(key).digest('hex').slice(0, 20)}.json`);
-const LANGNAME = { zh: '中文', en: '英语', ja: '日语', ko: '韩语', fr: '法语', de: '德语', es: '西班牙语', it: '意大利语', ru: '俄语', pt: '葡萄牙语', th: '泰语', vi: '越南语' };
+const LANGNAME = { zh: '中文', en: '英語', ja: '日語', ko: '韓語', fr: '法語', de: '德語', es: '西班牙語', it: '義大利語', ru: '俄語', pt: '葡萄牙語', th: '泰語', vi: '越南語' };
 function trackList(m, info) {
   const L = [];
-  readJSON(uploads(m.key), []).forEach((u, i) => L.push({ id: `up${i}`, label: u.name, from: '你添加的' }));
-  if (m.local) lib.sidecars(m.local.path).forEach((s, i) => L.push({ id: `side${i}`, label: LANGNAME[lang2(s.tag)] || s.tag || '字幕', lang: lang2(s.tag), from: '外挂' }));
-  (m.subs || []).forEach((s, i) => { const l = lang2(s.name.replace(/\.\w+$/, '').split(/[._-]/).pop()); L.push({ id: `ext${i}`, label: LANGNAME[l] || (/\.asr\./.test(s.name) ? '自动听写稿' : '字幕'), lang: l, from: '片源附带' }); });
-  info.subs.forEach((s) => L.push({ id: `emb${s.index}`, label: s.title || LANGNAME[lang2(s.lang)] || s.lang || '字幕', lang: lang2(s.lang), from: '内嵌', disabled: !s.text, note: s.text ? '' : '图片字幕，无法显示' }));
+  readJSON(uploads(m.key), []).forEach((u, i) => L.push({ id: `up${i}`, label: u.name, from: '你新增的' }));
+  if (m.local) lib.sidecars(m.local.path).forEach((s, i) => L.push({ id: `side${i}`, label: LANGNAME[lang2(s.tag)] || s.tag || '字幕', lang: lang2(s.tag), from: '外掛' }));
+  (m.subs || []).forEach((s, i) => { const l = lang2(s.name.replace(/\.\w+$/, '').split(/[._-]/).pop()); L.push({ id: `ext${i}`, label: LANGNAME[l] || (/\.asr\./.test(s.name) ? '自動聽寫稿' : '字幕'), lang: l, from: '片源附帶' }); });
+  info.subs.forEach((s) => L.push({ id: `emb${s.index}`, label: s.title || LANGNAME[lang2(s.lang)] || s.lang || '字幕', lang: lang2(s.lang), from: '內嵌', disabled: !s.text, note: s.text ? '' : '圖片字幕，無法顯示' }));
   return L;
 }
 const cueCache = new Map();
 async function loadCues(m, id) {
-  // 外挂字幕可能被换掉，用修改时间区分新旧
+  // 外掛字幕可能被換掉，用修改時間區分新舊
   const side = id.startsWith('side') ? lib.sidecars(m.local?.path || '')[+id.slice(4)] : null;
   const k = `${m.key}|${id}|${side ? fs.statSync(side.path).mtimeMs : ''}`;
   if (!cueCache.has(k)) {
@@ -111,7 +111,7 @@ async function loadCues(m, id) {
       let text; const n = +id.replace(/\D/g, '');
       if (id.startsWith('up')) return readJSON(uploads(m.key), [])[n]?.cues || [];
       if (id.startsWith('side')) text = decode(fs.readFileSync(lib.sidecars(m.local.path)[n].path));
-      else if (id.startsWith('ext')) { const r = await fetch(m.subs[n].url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw err(502, '字幕下载失败'); text = decode(Buffer.from(await r.arrayBuffer())); }
+      else if (id.startsWith('ext')) { const r = await fetch(m.subs[n].url, { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw err(502, '字幕下載失敗'); text = decode(Buffer.from(await r.arrayBuffer())); }
       else {
         const r = await media.run(['-v', 'error', ...media.inputArgs(m.input), '-map', `0:${n}`, '-f', 'srt', '-'], { timeout: 600_000 });
         text = r.out.toString('utf8');
@@ -125,21 +125,21 @@ async function loadCues(m, id) {
   return cueCache.get(k);
 }
 
-// ---------- 接口 ----------
+// ---------- 介面 ----------
 const PROGRESS = path.join(DATA, 'progress.json');
 const progress = readJSON(PROGRESS, {});
 let progressTimer;
 const saveProgress = () => { clearTimeout(progressTimer); progressTimer = setTimeout(() => writeJSON(PROGRESS, progress), 1000); };
 const open = async (mid) => {
   const m = await src.resolve(mid);
-  // ffmpeg 也从本机缓存读，不各自去连片源
+  // ffmpeg 也從本機快取讀，不各自去連片源
   if (!m.local && await remote(m.input)) m.input = `http://127.0.0.1:${PORT}/k/${settings.token}/media/${mid}`;
   return { m, info: await media.probe(m.input) };
 };
 const capsOf = (q) => (q.get('caps') || '').split(',').slice(0, 30);
 const LANGS = ['zh-Hans', 'zh-Hant', 'en', 'ja', 'ko'];
 
-// 正在播放时别让 Mac 睡着（手机在看、电脑没人碰的时候）；停播两分钟后恢复正常
+// 正在播放時別讓 Mac 睡著（手機在看、電腦沒人碰的時候）；停播兩分鐘後恢復正常
 let awakeAt = 0;
 function stayAwake() {
   if (process.platform !== 'darwin' || Date.now() - awakeAt < 90_000) return;
@@ -198,14 +198,14 @@ const POST = {
   },
   'open': async (b) => {
     const u = String(b.url || '').trim();
-    if (!/^https?:\/\/\S+$/i.test(u)) throw err(400, '请贴上 http 或 https 开头的影片链接');
+    if (!/^https?:\/\/\S+$/i.test(u)) throw err(400, '請貼上 http 或 https 開頭的影片連結');
     const mid = Buffer.from(JSON.stringify({ k: 'url', u })).toString('base64url');
     await open(mid); return { mid };
   },
   'testai': async () => ({ out: await translate(['The show is about to begin.'], { from: 'en', to: settings.lang }) }),
 };
 
-const VENDOR = { '/vendor/hls.mjs': 'hls.js/dist/hls.min.mjs', '/vendor/hls.worker.js': 'hls.js/dist/hls.worker.js', '/vendor/font.css': '@fontsource/noto-serif-sc/700.css' };
+const VENDOR = { '/vendor/hls.mjs': 'hls.js/dist/hls.min.mjs', '/vendor/hls.worker.js': 'hls.js/dist/hls.worker.js', '/vendor/font.css': '@fontsource/noto-serif-tc/700.css' };
 const PUBLIC = path.join(ROOT, 'public');
 
 async function handle(req, res) {
@@ -214,7 +214,7 @@ async function handle(req, res) {
   res.setHeader('x-content-type-options', 'nosniff');
   res.setHeader('referrer-policy', 'no-referrer');
   let ok = isLocal(req) || same(cookie(req), settings.token);
-  // 投屏设备（AirPlay）不带 cookie，所以影片地址自带钥匙
+  // 投放裝置（AirPlay）不帶 cookie，所以影片地址自帶鑰匙
   const k = p.match(/^\/k\/([\w-]+)(\/(?:media|hls)\/.*)$/);
   if (k) { ok ||= same(k[1], settings.token); p = k[2]; }
   if (url.searchParams.has('k') && p === '/') {
@@ -223,29 +223,29 @@ async function handle(req, res) {
     res.writeHead(302, { location: '/', 'set-cookie': `sr=${settings.token}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`, 'cache-control': 'no-store' });
     return res.end();
   }
-  // iPhone 主屏幕上的图标不共用 Safari 的登录状态，所以把钥匙放进它的起始网址
+  // iPhone 主畫面上的圖示不共用 Safari 的登入狀態，所以把鑰匙放進它的起始網址
   if (p === '/manifest.webmanifest' && ok) return send(res, 200, { ...readJSON(path.join(PUBLIC, p), {}), start_url: `/?k=${settings.token}`, id: '/' }, MIME['.webmanifest']);
   if (p === '/manifest.webmanifest' || p === '/icon.png' || p === '/icon.svg') return sendFile(req, res, path.join(PUBLIC, p));
-  if (!ok) return p.startsWith('/api/') ? send(res, 401, { error: '请用手机重新扫描电脑上的二维码' }) : send(res, 403, LOCKED, MIME['.html']);
+  if (!ok) return p.startsWith('/api/') ? send(res, 401, { error: '請用手機重新掃描電腦上的 QR 碼' }) : send(res, 403, LOCKED, MIME['.html']);
 
   let m;
   if ((m = p.match(/^\/api\/(\w+)$/))) {
     if (req.method === 'GET' && Object.hasOwn(GET, m[1])) return send(res, 200, await GET[m[1]](url.searchParams, req));
     if (req.method === 'POST') {
-      if (req.headers['x-sr'] !== '1') throw err(403, '拒绝跨站请求');
+      if (req.headers['x-sr'] !== '1') throw err(403, '拒絕跨站請求');
       if (m[1] === 'upload') {
         const { m: md } = await open(url.searchParams.get('mid'));
         const cues = parseSubs(decode(await body(req)));
-        if (!cues.length) throw err(400, '读不出字幕内容，支持 SRT、VTT、ASS');
+        if (!cues.length) throw err(400, '讀不出字幕內容，支援 SRT、VTT、ASS');
         const f = uploads(md.key), l = readJSON(f, []);
         l.push({ name: (url.searchParams.get('name') || '字幕').slice(0, 80), cues }); writeJSON(f, l);
         return send(res, 200, { id: `up${l.length - 1}` });
       }
-      if (Object.hasOwn(POST, m[1])) { let b; try { b = JSON.parse((await body(req)).toString() || '{}'); } catch (e) { throw e.status ? e : err(400, '请求格式错误'); } return send(res, 200, await POST[m[1]](b, req)); }
+      if (Object.hasOwn(POST, m[1])) { let b; try { b = JSON.parse((await body(req)).toString() || '{}'); } catch (e) { throw e.status ? e : err(400, '請求格式錯誤'); } return send(res, 200, await POST[m[1]](b, req)); }
     }
-    throw err(404, '没有这个接口');
+    throw err(404, '沒有這個介面');
   }
-  if (req.method !== 'GET' && req.method !== 'HEAD') throw err(405, '不支持');
+  if (req.method !== 'GET' && req.method !== 'HEAD') throw err(405, '不支援');
   if ((m = p.match(/^\/media\/([\w-]+)$/))) {
     const r = await src.resolve(m[1]);
     if (r.local) return sendFile(req, res, r.input, { cache: 'no-store' });
@@ -253,39 +253,39 @@ async function handle(req, res) {
   }
   if ((m = p.match(/^\/hls\/([\w-]+)\/([\w.]+)$/))) {
     const f = media.hlsFile(m[1], m[2]);
-    if (!f) throw err(404, '播放会话已结束');
+    if (!f) throw err(404, '播放會話已結束');
     if (f.endsWith('.m3u8')) return send(res, 200, fs.readFileSync(f, 'utf8').replace('#EXTM3U\n', '#EXTM3U\n#EXT-X-START:TIME-OFFSET=0,PRECISE=YES\n'), MIME['.m3u8']);
     return sendFile(req, res, f, { cache: 'no-store', type: f.endsWith('.mp4') ? 'video/mp4' : undefined });
   }
   if ((m = p.match(/^\/img\/ia\/([\w.\-]+)$/))) return image(res, `https://archive.org/services/img/${m[1]}`);
   if (p === '/img/url') return image(res, url.searchParams.get('u') || '');
   if ((m = p.match(/^\/img\/lib\/([\w-]+)$/))) {
-    const it = lib.getItem(m[1]); if (!it) throw err(404, '没有图片');
+    const it = lib.getItem(m[1]); if (!it) throw err(404, '沒有圖片');
     const own = lib.posterFile(it.path); if (own) return sendFile(req, res, own);
     const f = path.join(DATA, 'thumbs', `lib-${it.id}.jpg`);
-    if (!fs.existsSync(f)) { const i = await media.probe(it.path); if (!i.video || !(await media.thumbnail(it.path, i.duration * 0.12, f))) throw err(404, '没有图片'); }
+    if (!fs.existsSync(f)) { const i = await media.probe(it.path); if (!i.video || !(await media.thumbnail(it.path, i.duration * 0.12, f))) throw err(404, '沒有圖片'); }
     return sendFile(req, res, f, { cache: 'private, max-age=86400' });
   }
   if (VENDOR[p]) return sendFile(req, res, path.join(ROOT, 'node_modules', VENDOR[p]));
-  if ((m = p.match(/^\/vendor\/files\/([\w.\-[\]]+\.woff2?)$/))) return sendFile(req, res, path.join(ROOT, 'node_modules/@fontsource/noto-serif-sc/files', m[1]), { cache: 'max-age=31536000' });
+  if ((m = p.match(/^\/vendor\/files\/([\w.\-[\]]+\.woff2?)$/))) return sendFile(req, res, path.join(ROOT, 'node_modules/@fontsource/noto-serif-tc/files', m[1]), { cache: 'max-age=31536000' });
   const f = path.join(PUBLIC, p === '/' ? 'index.html' : p);
   if (!f.startsWith(PUBLIC + path.sep)) throw err(404, '找不到');
   return sendFile(req, res, f);
 }
-const LOCKED = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>放映室</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b100f;color:#ede8dc;font:17px/1.7 system-ui;text-align:center"><p style="padding:24px">请在电脑上打开放映室，点「手机连接」，<br>再用这台设备扫描二维码。</p>';
+const LOCKED = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>放映室</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0b100f;color:#ede8dc;font:17px/1.7 system-ui;text-align:center"><p style="padding:24px">請在電腦上開啟放映室，點「手機連線」，<br>再用這台裝置掃描 QR 碼。</p>';
 
 const server = http.createServer((req, res) => {
   handle(req, res).catch((e) => {
     if (e.name === 'AbortError' || res.destroyed) return;
-    if (!e.status) console.error('[错误]', e);
+    if (!e.status) console.error('[錯誤]', e);
     if (res.headersSent) return res.destroy();
-    send(res, e.status || 500, { error: e.status ? e.message : '出了点问题，请再试一次' });
+    send(res, e.status || 500, { error: e.status ? e.message : '出了點問題，請再試一次' });
   });
 });
-server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `放映室可能已经在运行了，请直接打开 http://localhost:${PORT}` : e.message); process.exit(1); });
+server.on('error', (e) => { console.error(e.code === 'EADDRINUSE' ? `放映室可能已經在運行了，請直接開啟 http://localhost:${PORT}` : e.message); process.exit(1); });
 server.listen(PORT, process.env.HOST || '0.0.0.0', () => {
   const u = `http://localhost:${PORT}`;
-  console.log(`\n  放映室已启动：${u}\n  手机请连同一个 Wi-Fi，在页面里点「手机连接」扫码。\n  关闭这个窗口就会停止。\n`);
+  console.log(`\n  放映室已啟動：${u}\n  手機請連同一個 Wi-Fi，在頁面裡點「手機連線」掃碼。\n  關閉這個視窗就會停止。\n`);
   if (!process.env.SR_NO_OPEN) {
     const [c, a] = process.platform === 'darwin' ? ['open', [u]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '', u]] : ['xdg-open', [u]];
     spawn(c, a, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
