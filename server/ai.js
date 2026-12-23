@@ -5,7 +5,7 @@ import { claudeTranslate } from './claude.js';
 import * as OpenCC from 'opencc-js';
 import { settings } from './config.js';
 
-// ---------- 本地 AI 进程，一次只做一件事，离播放点近的先做 ----------
+// ---------- 本地 AI 程序，一次只做一件事，離播放點近的先做 ----------
 let child, busy = null, seq = 0;
 const queue = [];
 export let progress = null;
@@ -22,13 +22,13 @@ function worker() {
   });
   child.on('exit', () => {
     child = null; progress = null;
-    if (busy) { const j = busy; busy = null; j.reject(new Error('AI 进程意外退出，可能是内存不足；可在设置里换成「快速」模型')); }
+    if (busy) { const j = busy; busy = null; j.reject(new Error('AI 程序意外退出，可能是記憶體不足；可在設定裡換成「快速」模型')); }
     pump();
   });
   return child;
 }
 function friendly(e) {
-  if (/fetch|ENOTFOUND|ECONN|network|Could not locate|Unauthorized|Forbidden|status/i.test(e)) return 'AI 模型下载失败，请检查电脑的网络（需要连上 huggingface.co）';
+  if (/fetch|ENOTFOUND|ECONN|network|Could not locate|Unauthorized|Forbidden|status/i.test(e)) return 'AI 模型下載失敗，請檢查電腦的網路（需要連上 huggingface.co）';
   return e.slice(0, 200);
 }
 function pump() {
@@ -42,7 +42,7 @@ export function local(op, args, prio = 5) {
 }
 export function stopAI() { child?.kill(); }
 
-// ---------- 翻译 ----------
+// ---------- 翻譯 ----------
 const s2t = OpenCC.Converter({ from: 'cn', to: 'twp' });
 const t2s = OpenCC.Converter({ from: 'tw', to: 'cn' });
 export const toHant = (s) => s2t(s);

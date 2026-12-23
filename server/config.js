@@ -26,11 +26,14 @@ const DEFAULTS = {
   claudeModel: 'claude-opus-5-6',
   engine: 'local',       // local | localfast | claude
   asrModel: 'small',     // base | small | turbo
-  lang: 'zh-Hans',
+  lang: 'zh-Hant',
+  hant: false,
   region: 'TW',
-  paired: false,         // 有手机连过了吗
+  paired: false,         // 有手機連過了嗎
 };
 export const settings = { ...DEFAULTS, ...readJSON(FILE, {}) };
+// 舊版會把預設的簡體一起存下來，分不出是不是自己選的：改成繁體一次，之後再選簡體就照選的
+if (!settings.hant) { if (settings.lang === 'zh-Hans') settings.lang = 'zh-Hant'; settings.hant = true; }
 writeJSON(FILE, settings);
 
 const ENUMS = {
@@ -39,21 +42,21 @@ const ENUMS = {
   asrModel: ['base', 'small', 'turbo'],
   lang: ['zh-Hans', 'zh-Hant', 'en', 'ja', 'ko'],
 };
-// 会暴露电脑文件、或涉及密钥的设置，只允许在电脑本机上改
+// 會暴露電腦檔案、或涉及金鑰的設定，只允許在電腦本機上改
 const LOCAL_ONLY = ['libraryDirs', 'tmdbKey', 'anthropicKey'];
 
 export function updateSettings(patch, isLocal) {
   for (const [k, v] of Object.entries(patch)) {
-    if (LOCAL_ONLY.includes(k) && !isLocal) throw Object.assign(new Error('这项设置只能在电脑上修改'), { status: 403 });
+    if (LOCAL_ONLY.includes(k) && !isLocal) throw Object.assign(new Error('這項設定只能在電腦上修改'), { status: 403 });
     if (ENUMS[k]) {
-      if (!ENUMS[k].includes(v)) throw Object.assign(new Error(`无效的设置：${k}`), { status: 400 });
+      if (!ENUMS[k].includes(v)) throw Object.assign(new Error(`無效的設定：${k}`), { status: 400 });
       settings[k] = v;
     } else if (k === 'region' && /^[A-Z]{2}$/.test(v)) settings.region = v;
     else if ((k === 'tmdbKey' || k === 'anthropicKey') && typeof v === 'string') settings[k] = v.trim();
     else if (k === 'libraryDirs' && Array.isArray(v)) {
       const dirs = v.map((d) => String(d).trim()).filter(Boolean).map((d) => path.resolve(d.replace(/^~(?=$|[\\/])/, os.homedir())));
       const bad = dirs.find((d) => !fs.existsSync(d) || !fs.statSync(d).isDirectory());
-      if (bad) throw Object.assign(new Error(`找不到文件夹：${bad}`), { status: 400 });
+      if (bad) throw Object.assign(new Error(`找不到資料夾：${bad}`), { status: 400 });
       settings.libraryDirs = [...new Set(dirs)];
     }
   }

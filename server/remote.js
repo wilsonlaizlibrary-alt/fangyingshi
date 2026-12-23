@@ -1,7 +1,7 @@
-// 网络片源的分块缓存：播放、听写、转码共用，同一段只下载一次，并提前多抓几块
+// 網路片源的分塊快取：播放、聽寫、轉碼共用，同一段只下載一次，並提前多抓幾塊
 import { UA } from './net.js';
 
-const BLOCK = 1 << 20, AHEAD = 6, LIMIT = 256; // 每块 1 MB，最多留 256 MB
+const BLOCK = 1 << 20, AHEAD = 6, LIMIT = 256; // 每塊 1 MB，最多留 256 MB
 const files = new Map();
 const lru = new Map();
 
@@ -13,7 +13,7 @@ class Remote {
       try {
         const r = await fetch(this.at, { headers: { 'user-agent': UA, range: `bytes=${i * BLOCK}-${(i + 1) * BLOCK - 1}` }, signal: AbortSignal.timeout(30000) });
         if (r.status === 206) {
-          this.at = r.url || this.at; // 记住转址后的机房，下次直接去
+          this.at = r.url || this.at; // 記住轉址後的機房，下次直接去
           const total = +(r.headers.get('content-range') || '').split('/')[1];
           if (total) this.size = total;
           const type = r.headers.get('content-type') || '';
@@ -21,10 +21,10 @@ class Remote {
           return Buffer.from(await r.arrayBuffer());
         }
         await r.body?.cancel();
-        if (r.ok) throw Object.assign(new Error('不支持分段'), { whole: true });
+        if (r.ok) throw Object.assign(new Error('不支援分段'), { whole: true });
         throw Object.assign(new Error(`片源返回 ${r.status}`), { status: 502, gone: r.status < 500 && r.status !== 429 && this.at === this.url });
       } catch (e) {
-        if (e.whole || e.gone || n >= 2) throw e.status || e.whole ? e : Object.assign(new Error('片源连接中断'), { status: 502 });
+        if (e.whole || e.gone || n >= 2) throw e.status || e.whole ? e : Object.assign(new Error('片源連線中斷'), { status: 502 });
         this.at = this.url;
         await new Promise((f) => setTimeout(f, 400 * (n + 1)));
       }
@@ -42,7 +42,7 @@ class Remote {
     while (lru.size > LIMIT) { const [old, [f, n]] = lru.entries().next().value; lru.delete(old); f.blocks.delete(n); }
     return p;
   }
-  /** 读一段；gone() 为真时（对方已断开）立刻停手 */
+  /** 讀一段；gone() 為真時（對方已斷開）立刻停手 */
   async *read(a, b, gone) {
     for (let i = Math.floor(a / BLOCK); i * BLOCK <= b; i++) {
       const p = this.block(i);
@@ -57,7 +57,7 @@ class Remote {
   }
 }
 
-/** 支持分段的片源返回缓存对象；直播流或不支持的返回 null，走原来的路 */
+/** 支援分段的片源返回快取物件；直播流或不支援的返回 null，走原來的路 */
 export async function remote(url) {
   if (/\.(m3u8|mpd)(\?|$)/i.test(url)) return null;
   if (!files.has(url)) {

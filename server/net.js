@@ -6,7 +6,7 @@ export const UA = 'ScreeningRoom/1.0 (personal media player)';
 const mem = new Map();
 const inflight = new Map();
 
-// 维基百科系的接口要求不要同时猛发请求：同一网站排队，一次一个
+// 維基百科系的介面要求不要同時猛發請求：同一網站排隊，一次一個
 const lanes = new Map();
 const wiki = /(^|\.)(wikidata|wikipedia|wikimedia)\.org$/;
 function lane(host, job) {
@@ -15,7 +15,7 @@ function lane(host, job) {
   lanes.set(host, p);
   return p;
 }
-/** 被限流时照对方说的时间等一下再试 */
+/** 被限流時照對方說的時間等一下再試 */
 async function polite(url, headers, timeout) {
   for (let n = 0; ; n++) {
     const r = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
@@ -25,7 +25,7 @@ async function polite(url, headers, timeout) {
   }
 }
 
-/** 带超时和磁盘缓存的 JSON 请求；网络失败时退回旧缓存 */
+/** 帶超時和磁碟快取的 JSON 請求；網路失敗時退回舊快取 */
 export async function getJSON(url, { ttl = 6 * 3600e3, headers = {}, timeout = 12000 } = {}) {
   const key = crypto.createHash('sha1').update(url).digest('hex');
   const file = path.join(DATA, 'cache', `${key}.json`);
@@ -35,10 +35,10 @@ export async function getJSON(url, { ttl = 6 * 3600e3, headers = {}, timeout = 1
   const p = (async () => {
     try {
       const r = await lane(new URL(url).hostname, () => polite(url, { 'user-agent': UA, accept: 'application/json', ...headers }, timeout));
-      if (!r.ok) throw Object.assign(new Error(r.status === 429 ? `${new URL(url).hostname} 暂时太忙` : `${new URL(url).hostname} 返回 ${r.status}`), { status: 502, upstream: r.status });
+      if (!r.ok) throw Object.assign(new Error(r.status === 429 ? `${new URL(url).hostname} 暫時太忙` : `${new URL(url).hostname} 返回 ${r.status}`), { status: 502, upstream: r.status });
       const v = await r.json();
-      // 维基会用 200 回应包着错误（例如限流），绝不能当成「没有结果」存起来
-      if (v?.error && wiki.test(new URL(url).hostname)) throw Object.assign(new Error(`${new URL(url).hostname} 暂时太忙`), { status: 502, upstream: 429 });
+      // 維基會用 200 回應包著錯誤（例如限流），絕不能當成「沒有結果」存起來
+      if (v?.error && wiki.test(new URL(url).hostname)) throw Object.assign(new Error(`${new URL(url).hostname} 暫時太忙`), { status: 502, upstream: 429 });
       const rec = { at: Date.now(), v };
       if (mem.size > 500) mem.clear();
       mem.set(key, rec);
@@ -47,7 +47,7 @@ export async function getJSON(url, { ttl = 6 * 3600e3, headers = {}, timeout = 1
     } catch (e) {
       if (hit) return hit.v;
       if (e.upstream) throw e;
-      throw Object.assign(new Error(`连不上 ${new URL(url).hostname}`), { status: 502 });
+      throw Object.assign(new Error(`連不上 ${new URL(url).hostname}`), { status: 502 });
     }
   })();
   inflight.set(key, p);

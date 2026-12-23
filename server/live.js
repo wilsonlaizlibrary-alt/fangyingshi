@@ -5,12 +5,12 @@ import { pcm } from './media.js';
 import { local, translate, progress } from './ai.js';
 import { splitCue } from './subs.js';
 
-const AHEAD = 240;      // 提前准备多少秒
-const WINDOW = 29;      // Whisper 一次最多听 30 秒
+const AHEAD = 240;      // 提前準備多少秒
+const WINDOW = 29;      // Whisper 一次最多聽 30 秒
 const jobs = new Map();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** 合并已识别的时间段 */
+/** 合併已辨識的時間段 */
 export function addCover(list, a, b) {
   const out = [...list, [a, b]].sort((x, y) => x[0] - y[0]), m = [];
   for (const r of out) { const l = m.at(-1); if (l && r[0] <= l[1] + 0.05) l[1] = Math.max(l[1], r[1]); else m.push([...r]); }
@@ -22,8 +22,8 @@ export function nextGap(list, t, dur) {
   return at < dur - 0.5 ? [at, dur] : null;
 }
 
-const GHOST = /^(thanks? (you )?for watching.*|(please )?(like and )?subscribe.*|thank you\.?|you|字幕.*(提供|制作|製作|组|組).*|.*amara\.org.*|ご視聴ありがとうございました.*|请不吝点赞.*|\W*|[♪♫\s]+)$/i;
-/** 去掉 Whisper 在音乐和静音处凭空编出来的句子 */
+const GHOST = /^(thanks? (you )?for watching.*|(please )?(like and )?subscribe.*|thank you\.?|you|字幕.*(提供|製作|製作|組|組).*|.*amara\.org.*|ご視聴ありがとうございました.*|請不吝點贊.*|\W*|[♪♫\s]+)$/i;
+/** 去掉 Whisper 在音樂和靜音處憑空編出來的句子 */
 export function cleanSegments(chunks, len, loudAt) {
   const out = []; let rep = 0;
   for (const c of chunks) {
@@ -78,10 +78,10 @@ class Job {
     if (loud(0, len)) {
       const r = await local('asr', { audio, lang: this.lang, model: settings.asrModel }, 3);
       let segs = cleanSegments(r.chunks, len, loud);
-      // 语言先投票：片头音乐常被误判，累计够了才定下来
+      // 語言先投票：片頭音樂常被誤判，累計夠了才定下來
       if (!this.lang && segs.length) { this.votes[r.lang] = (this.votes[r.lang] || 0) + r.conf * segs.length; if (this.votes[r.lang] > 4) this.lang = r.lang; }
       this.heard = r.lang;
-      // 最后一句可能被切断：留给下一段重新听
+      // 最後一句可能被切斷：留給下一段重新聽
       const last = segs.at(-1);
       if (last && segs.length > 1 && last.e > len - 1 && last.s > 5 && limit - at > len) { segs = segs.slice(0, -1); end = at + last.s; }
       this.cues = this.cues.filter((c) => c.e <= at || c.s >= end).concat(segs.map((c) => ({ s: +(at + c.s).toFixed(3), e: +(at + c.e).toFixed(3), t: c.t, l: r.lang })).flatMap((c) => splitCue(c).map((x) => ({ ...x, l: c.l })))).sort((a, b) => a.s - b.s);

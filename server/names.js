@@ -1,4 +1,4 @@
-// 片名处理：服务端与手机独立版共用
+// 片名處理：服務端與手機獨立版共用
 const basename = (p) => p.split(/[\\/]/).pop();
 const extname = (p) => (basename(p).match(/.(\.[^.]*)$/) || [])[1] || '';
 const stem = (p) => { const b = basename(p), e = extname(p); return e ? b.slice(0, -e.length) : b; };
@@ -19,7 +19,7 @@ export function parseName(file) {
 
 export const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/^(the|a|an)\s+/, '').replace(/[^\p{L}\p{N}]+/gu, '');
 
-/** year 为 undefined 时宽松比对（搜索），给年份时片名要完全一致（影片页） */
+/** year 為 undefined 時寬鬆比對（搜尋），給年份時片名要完全一致（影片頁） */
 export function matchNames(items, names, year) {
   const ns = names.map(norm).filter((n) => n.length > 1 || /\p{Script=Han}/u.test(n));
   return items.filter((it) => {
@@ -30,4 +30,4 @@ export function matchNames(items, names, year) {
 }
 const utf8 = (s) => String.fromCharCode(...new TextEncoder().encode(s));
 export const enc = (o) => btoa(utf8(JSON.stringify(o))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-export const dec = (s) => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))); } catch { throw Object.assign(new Error('无效的片源'), { status: 400 }); } };
+export const dec = (s) => { try { return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)))); } catch { throw Object.assign(new Error('無效的片源'), { status: 400 }); } };

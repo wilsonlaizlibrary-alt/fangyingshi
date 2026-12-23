@@ -1,4 +1,4 @@
-// 电脑版用不到；手机独立版打包时会换成 web/own.js
+// 電腦版用不到；手機獨立版打包時會換成 web/own.js
 export const installHint = () => '';
 export const titleActions = () => {};
 export const libraryPage = () => {};
